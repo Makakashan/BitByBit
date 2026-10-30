@@ -1,0 +1,14 @@
+{
+  "name": "bit-by-bit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch --preserveWatchOutput",
+    "serve": "python3 -m http.server 8000",
+    "dev": "tsc && (npm run watch & npm run serve)"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
