@@ -1,0 +1,49 @@
+/* Theme tokens. Dark is the default; light follows the OS or the theme toggle. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --fg: #fafafa;
+  --line: #262626;
+  --muted: #a3a3a3;
+  --dim: #737373;
+  --faint: #3a3a3a;
+  --card: #0e0e0e;
+  --secondary: #171717;
+  --secondary-hover: #232323;
+  --primary: #fafafa;
+  --primary-fg: #171717;
+  --header-bg: rgb(10 10 10 / 0.86);
+  --plot-bar: #8a8a8a;
+  --plot-grid: #1f1f1f;
+  --t1: #6aa8ff;
+  --t2: #5bbf73;
+  --t3: #f0a34a;
+  --t4: #ee6a5f;
+  --ch-r: #ff5f57;
+  --ch-g: #3fcf6e;
+  --ch-b: #4f8dff;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --page: 1120px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --font: Inter, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #fafafa; --fg: #171717; --line: #d9d9d9; --muted: #525252; --dim: #737373; --faint: #c8c8c8;
+    --card: #ffffff; --secondary: #f0f0f0; --secondary-hover: #e5e5e5; --primary: #171717; --primary-fg: #fafafa;
+    --header-bg: rgb(250 250 250 / 0.86); --plot-bar: #6b6b6b; --plot-grid: #ececec;
+    --t1: #1f6fd1; --t2: #2f8a45; --t3: #c4740f; --t4: #c9372c;
+    --ch-r: #d92d20; --ch-g: #16a34a; --ch-b: #2563eb;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fafafa; --fg: #171717; --line: #d9d9d9; --muted: #525252; --dim: #737373; --faint: #c8c8c8;
+  --card: #ffffff; --secondary: #f0f0f0; --secondary-hover: #e5e5e5; --primary: #171717; --primary-fg: #fafafa;
+  --header-bg: rgb(250 250 250 / 0.86); --plot-bar: #6b6b6b; --plot-grid: #ececec;
+  --t1: #1f6fd1; --t2: #2f8a45; --t3: #c4740f; --t4: #c9372c;
+  --ch-r: #d92d20; --ch-g: #16a34a; --ch-b: #2563eb;
+}
