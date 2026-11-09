@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en" class="i18n-pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bit by Bit</title>
+<meta name="description" content="Image processing problem set 3, pixel by pixel: Otsu, histograms, colour, logic, windowing and hidden bits.">
+<meta property="og:title" content="Bit by Bit">
+<meta property="og:description" content="Image processing problem set 3, pixel by pixel: Otsu, histograms, colour, logic, windowing and hidden bits.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/examples.css">
+<script>
+  // Apply the saved theme before the first paint.
+  try { const t = localStorage.getItem('bitbybit-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script type="module" src="dist/main.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#start"><span class="logo-mark"><img src="assets/icons/logo.svg" alt="" width="28" height="28"></span><span>Bit by Bit <span class="logo-sub" data-i18n="header.sub"></span></span></a>
+    <nav class="tabs" id="tabs" data-i18n-aria="header.nav">
+      <a href="#task4" data-i18n-title="tabs.task4.title"><b>04</b><span data-i18n="tabs.task4"></span></a>
+      <a href="#task7" data-i18n-title="tabs.task7.title"><b>07</b><span data-i18n="tabs.task7"></span></a>
+      <a href="#task9" data-i18n-title="tabs.task9.title"><b>09</b><span data-i18n="tabs.task9"></span></a>
+      <a href="#task10" data-i18n-title="tabs.task10.title"><b>10</b><span data-i18n="tabs.task10"></span></a>
+      <a href="#task14" data-i18n-title="tabs.task14.title"><b>14</b><span data-i18n="tabs.task14"></span></a>
+      <a href="#task17" data-i18n-title="tabs.task17.title"><b>17</b><span data-i18n="tabs.task17"></span></a>
+      <a href="#task19" data-i18n-title="tabs.task19.title"><b>19</b><span data-i18n="tabs.task19"></span></a>
+    </nav>
+    <button class="icon-btn lang-btn" id="lang" type="button" data-i18n-title="header.lang" data-i18n-aria="header.lang"></button>
+    <button class="icon-btn" id="theme" type="button" data-i18n-title="header.theme" data-i18n-aria="header.theme">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <a class="star-btn" href="https://github.com/Makakashan/BitByBit" target="_blank" rel="noopener" data-i18n-title="header.star">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>
+      <span>GitHub</span><span class="star-count" id="star-count" hidden></span>
+    </a>
+  </div>
+</header>
+
+<main class="column">
+
+<!-- ============================ Start ============================ -->
+<section class="view" id="view-start">
+  <div class="hero">
+    <div class="eyebrow" data-i18n="home.eyebrow"></div>
+    <h1>Bit by Bi<span class="lsb">t</span></h1>
+    <p class="lede" data-i18n="home.lede"></p>
+  </div>
+  <div class="task-list" id="task-list"></div>
+</section>
+
+<!-- ============================ Task 4 ============================ -->
+<section class="view hidden-v" id="view-task4">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t4.eyebrow"></div>
+    <h1 data-i18n="t4.title"></h1>
+  </div>
+
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="answers">
+      <div><span class="k" data-i18n="t4.ans.a.k"></span><span class="v">T = 176</span><span class="s" data-i18n="t4.ans.a.s"></span></div>
+      <div><span class="k" data-i18n="t4.ans.b.k"></span><span class="v">T = 172</span><span class="s" data-i18n="t4.ans.b.s"></span></div>
+      <div><span class="k" data-i18n="t4.ans.c.k"></span><span class="v">T(m,n)</span><span class="s" data-i18n="t4.ans.c.s"></span></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="prose">
+      <div class="prose" data-i18n="t4.how"></div>
+      <div class="formula">σ<sub>w</sub>² = w<sub>0</sub>·σ<sub>0</sub>² + w<sub>1</sub>·σ<sub>1</sub>² → min</div>
+    </div>
+  </div>
+
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t4.ex.try"></div>
+      <div class="lab-bar">
+        <label class="ctl" for="ex4-l"><span data-i18n="t4.ex.threshold"></span> <input id="ex4-l" type="range" min="2" max="8" value="5" style="width:140px"><output id="ex4-lv"></output></label>
+        <button class="btn" id="ex4-best" type="button" data-i18n="t4.ex.showMin"></button>
+      </div>
+      <div class="lab-body">
+        <div class="two">
+          <div class="ex-row">
+            <div class="ex-tiles" id="ex4-src"></div><span class="cap" data-i18n="t4.ex.input"></span>
+            <div class="ex-tiles" id="ex4-out"></div><span class="cap" data-i18n="t4.ex.rule"></span>
+          </div>
+          <div class="calc"><div class="calc-h"><span data-i18n="t4.ex.calcFor"></span> <span id="ex4-lv2"></span></div><div class="calc-b" id="ex4-calc"></div></div>
+        </div>
+        <div class="tbl-wrap"><table id="ex4-table"></table></div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="calc"><div class="calc-h" data-i18n="t4.ex.triTitle"></div><div class="calc-b" data-i18n="t4.ex.triBody"></div></div>
+      <div class="calc"><div class="calc-h" data-i18n="t4.ex.locTitle"></div><div class="calc-b" data-i18n="t4.ex.locBody"></div></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-bar"><div class="seg" id="lab4-mode"><button data-v="a" class="on" data-i18n="t4.lab.modeA"></button><button data-v="b" data-i18n="t4.lab.modeB"></button><button data-v="c" data-i18n="t4.lab.modeC"></button></div></div>
+      <div id="lab4-a">
+        <div class="lab-try" data-i18n="t4.lab.tryA"></div>
+        <div class="lab-bar">
+          <label class="ctl" for="lab4-l"><span data-i18n="t4.ex.threshold"></span> <input id="lab4-l" type="range" min="15" max="254" value="176"><output id="lab4-lv"></output></label>
+          <button class="btn" id="lab4-otsu" type="button" data-i18n="t4.lab.setOtsu"></button>
+        </div>
+        <div class="lab-body">
+          <div class="figs big">
+            <div class="fig"><canvas class="img" id="lab4-src"></canvas><span class="cap">roze.png</span></div>
+            <div class="fig"><canvas class="img" id="lab4-out"></canvas><span class="cap" data-i18n="t4.lab.ruleA"></span></div>
+          </div>
+          <div class="fig"><canvas class="plot" id="lab4-plot" style="aspect-ratio: 3.2"></canvas>
+            <div class="legend" data-i18n="t4.lab.legendA"></div></div>
+          <div class="readout" id="lab4-read"></div>
+        </div>
+      </div>
+      <div id="lab4-b" hidden>
+        <div class="lab-try" data-i18n="t4.lab.tryB"></div>
+        <div class="lab-bar"><div class="seg" id="lab4-step"></div></div>
+        <div class="lab-body">
+          <div class="figs big">
+            <div class="fig"><canvas class="img" id="lab4-tri"></canvas><span class="cap" id="lab4-tricap"></span></div>
+            <div class="fig"><canvas class="plot" id="lab4-triplot" style="aspect-ratio: 1.6"></canvas>
+              <div class="legend" data-i18n="t4.lab.legendB"></div>
+              <div class="readout" id="lab4-triread"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="lab4-c" hidden>
+        <div class="lab-try" data-i18n="t4.lab.tryC"></div>
+        <div class="lab-bar">
+          <label class="ctl" for="lab4-win"><span data-i18n="t4.lab.window"></span> <input id="lab4-win" type="range" min="1" max="15" value="5"><output id="lab4-winv"></output></label>
+          <label class="ctl" for="lab4-minc"><span data-i18n="t4.lab.minContrast"></span> <input id="lab4-minc" type="range" min="0" max="60" value="0"><output id="lab4-mincv"></output></label>
+          <label class="ctl" for="lab4-uni"><input id="lab4-uni" type="checkbox" checked> <span data-i18n="t4.lab.uniform"></span></label>
+        </div>
+        <div class="lab-body">
+          <div class="figs big">
+            <div class="fig"><canvas class="img" id="lab4-loc"></canvas><span class="cap" data-i18n="t4.lab.localCap"></span></div>
+            <div class="fig"><canvas class="img" id="lab4-tmap"></canvas><span class="cap" data-i18n="t4.lab.mapCap"></span></div>
+          </div>
+          <div class="readout" id="lab4-locread"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t4.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+<!-- ============================ Task 7 ============================ -->
+<section class="view hidden-v" id="view-task7">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t7.eyebrow"></div>
+    <h1 data-i18n="t7.title"></h1>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="tbl-wrap" style="max-width:760px">
+      <table>
+        <thead><tr><th>g</th><th>h(g)</th><th>h<sub>s</sub>(g)</th><th>H<sub>s</sub>(g) = h<sub>s</sub>/MN</th><th>H<sub>equal</sub>(g)</th><th>H<sub>hyper</sub>(g)</th></tr></thead>
+        <tbody data-i18n="t7.ans.rows"></tbody>
+      </table>
+    </div>
+    <p class="answer-note" data-i18n="t7.ans.note"></p>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="prose" data-i18n="t7.how"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t7.ex.try"></div>
+      <div class="lab-bar"><div class="seg" id="ex7-mode"><button data-v="src" class="on" data-i18n="t7.ex.modeSrc"></button><button data-v="eq" data-i18n="t7.ex.modeEq"></button><button data-v="hy" data-i18n="t7.ex.modeHy"></button></div></div>
+      <div class="lab-body">
+        <div class="two">
+          <div class="fig"><div class="ex-hist" id="ex7-hist"></div><span class="cap" id="ex7-cap"></span></div>
+          <div class="fig"><div class="ex-hist" id="ex7-cum"></div><span class="cap" data-i18n="t7.ex.cumCap"></span></div>
+        </div>
+        <div class="two">
+          <div class="ex-row"><div class="ex-tiles" id="ex7-row"></div><span class="cap" data-i18n="t7.ex.rowCap"></span></div>
+          <div class="calc"><div class="calc-h"><span data-i18n="t7.ex.calcFor"></span> <span id="ex7-gv"></span></div><div class="calc-b" id="ex7-calc"></div></div>
+        </div>
+        <div class="tbl-wrap"><table id="ex7-table"></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t7.lab.try"></div>
+      <div class="lab-bar">
+        <div class="seg" id="lab7-view"><button data-v="src" class="on" data-i18n="t7.lab.modeSrc"></button><button data-v="eq" data-i18n="t7.ex.modeEq"></button><button data-v="hyp" data-i18n="t7.ex.modeHy"></button></div>
+        <label class="ctl" for="lab7-g">g <input id="lab7-g" type="range" min="0" max="255" value="30"><output id="lab7-gv"></output></label>
+        <span class="ctl" id="lab7-presets"><button class="btn" data-g="30" type="button">30</button><button class="btn" data-g="35" type="button">35</button><button class="btn" data-g="40" type="button">40</button></span>
+        <label class="ctl" for="lab7-a">α <input id="lab7-a" type="range" min="-90" max="0" value="-33"><output id="lab7-av"></output></label>
+        <label class="ctl" for="lab7-mark"><input id="lab7-mark" type="checkbox" checked> <span data-i18n="t7.lab.mark"></span></label>
+      </div>
+      <div class="lab-body">
+        <div class="fig"><canvas class="img" id="lab7-img" style="cursor:crosshair"></canvas><span class="cap" id="lab7-cap"></span></div>
+        <div class="readout" id="lab7-read"></div>
+        <div class="figs">
+          <div class="fig"><canvas class="plot" id="lab7-hist" style="aspect-ratio: 1.9"></canvas><span class="cap" data-i18n="t7.lab.histCap"></span></div>
+          <div class="fig"><canvas class="plot" id="lab7-cum" style="aspect-ratio: 1.9"></canvas><span class="cap" data-i18n="t7.lab.cumCap"></span></div>
+          <div class="fig"><canvas class="plot" id="lab7-curve" style="aspect-ratio: 1.9"></canvas><div class="legend" data-i18n="t7.lab.legend"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t7.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+<!-- ============================ Task 9 ============================ -->
+<section class="view hidden-v" id="view-task9">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t9.eyebrow"></div>
+    <h1 data-i18n="t9.title"></h1>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="tbl-wrap" style="max-width:860px">
+      <table>
+        <thead><tr><th data-i18n="t9.ans.fn"></th><th>0</th><th>31</th><th>95</th><th>159</th><th>223</th><th>255</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:var(--ch-r)"></span> R(g)</td><td>0</td><td>0</td><td>255</td><td>255</td><td>0</td><td>0</td></tr>
+          <tr><td><span class="swatch" style="background:var(--ch-g)"></span> G(g)</td><td>0</td><td>0</td><td>0</td><td>255</td><td>255</td><td>128</td></tr>
+          <tr><td><span class="swatch" style="background:var(--ch-b)"></span> B(g)</td><td>128</td><td>255</td><td>255</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr class="hl" data-i18n="t9.ans.colors"></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="answer-note" data-i18n="t9.ans.note"></p>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="prose" data-i18n="t9.how"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t9.ex.try"></div>
+      <div class="lab-bar"><label class="ctl" for="ex9-g">g <input id="ex9-g" type="range" min="0" max="255" value="100"><output id="ex9-gv"></output></label></div>
+      <div class="lab-body">
+        <div class="ex-row">
+          <div class="ex-tiles ex-pick" id="ex9-gray"></div><span class="cap" data-i18n="t9.ex.gray"></span>
+          <div class="ex-tiles ex-pick" id="ex9-color"></div><span class="cap" data-i18n="t9.ex.mapped"></span>
+        </div>
+        <div class="two">
+          <div class="ex-mix"><div class="ex-mix-sw" id="ex9-in"></div><div class="ex-mix-bars" id="ex9-bars"></div><div class="ex-mix-sw" id="ex9-out"></div></div>
+          <div class="ex-pair" id="ex9-pair"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-try" id="lab9-hint" data-i18n="t9.lab.hint"></div>
+      <div class="lab-bar">
+        <label class="ctl" for="lab9-src"><span data-i18n="t9.lab.input"></span> <select id="lab9-src"><option value="eq" data-i18n="t9.lab.srcEq"></option><option value="hyp" data-i18n="t9.lab.srcHyp"></option><option value="src" data-i18n="t9.lab.srcOrig"></option></select></label>
+      </div>
+      <div class="lab-body">
+        <div class="fig"><canvas class="plot" id="lab9-lut" style="aspect-ratio: 3.4"></canvas><span class="cap" data-i18n="t9.lab.lutCap"></span></div>
+        <div class="figs big">
+          <div class="fig"><canvas class="img" id="lab9-in"></canvas><span class="cap" data-i18n="t9.lab.inCap"></span></div>
+          <div class="fig"><canvas class="img" id="lab9-out" style="cursor:crosshair"></canvas><span class="cap" data-i18n="t9.lab.outCap"></span></div>
+        </div>
+        <div class="readout" id="lab9-read"></div>
+        <div class="fig"><canvas class="plot" id="lab9-hist" style="aspect-ratio: 3.4"></canvas><span class="cap" data-i18n="t9.lab.histCap"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t9.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+<!-- ============================ Task 10 ============================ -->
+<section class="view hidden-v" id="view-task10">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t10.eyebrow"></div>
+    <h1 data-i18n="t10.title"></h1>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="answers" data-i18n="t10.ans"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="prose" data-i18n="t10.how"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t10.ex.try"></div>
+      <div class="lab-bar"><div class="seg" id="ex10-mode"><button data-v="0" class="on" data-i18n="t10.ex.step0"></button><button data-v="1" data-i18n="t10.ex.step1"></button><button data-v="2" data-i18n="t10.ex.step2"></button><button data-v="3" data-i18n="t10.ex.step3"></button></div></div>
+      <div class="lab-body">
+        <div class="fig"><div class="ex-axis" id="ex10-axis"></div><span class="cap" id="ex10-cap"></span></div>
+        <div class="two">
+          <div class="ex-row"><div class="ex-tiles" id="ex10-row"></div><span class="cap" data-i18n="t10.ex.rowCap"></span></div>
+          <div class="calc"><div class="calc-h" data-i18n="t10.ex.path"></div><div class="calc-b" id="ex10-calc"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t10.lab.try"></div>
+      <div class="lab-bar">
+        <label class="ctl" for="lab10-inv"><input id="lab10-inv" type="checkbox" checked> <span data-i18n="t10.lab.invert"></span></label>
+        <label class="ctl" for="lab10-clip"><span data-i18n="t10.lab.clipPct"></span> <input id="lab10-clip" type="range" min="0" max="50" value="5"><output id="lab10-clipv"></output></label>
+        <label class="ctl" for="lab10-m3">3. <select id="lab10-m3"><option value="gamma" data-i18n="t10.lab.optGamma"></option><option value="eq" data-i18n="t10.lab.optEq"></option><option value="none" data-i18n="t10.lab.optNone"></option></select></label>
+        <label class="ctl" for="lab10-g">γ <input id="lab10-g" type="range" min="30" max="300" value="150"><output id="lab10-gv"></output></label>
+      </div>
+      <div class="lab-body">
+        <div class="figs" id="lab10-figs"></div>
+        <div class="readout" id="lab10-read"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t10.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+<!-- ============================ Task 14 ============================ -->
+<section class="view hidden-v" id="view-task14">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t14.eyebrow"></div>
+    <h1 data-i18n="t14.title"></h1>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="two">
+      <div class="calc"><div class="calc-h" data-i18n="t14.ans.aTitle"></div><div class="calc-b" data-i18n="t14.ans.aBody"></div></div>
+      <div class="calc"><div class="calc-h" data-i18n="t14.ans.bTitle"></div><div class="calc-b" data-i18n="t14.ans.bBody"></div></div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="two">
+      <div class="prose" data-i18n="t14.how.a"></div>
+      <div class="prose" data-i18n="t14.how.b"></div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-bar"><div class="seg" id="ex14-mode"><button data-v="a" class="on" data-i18n="t14.modeA"></button><button data-v="b" data-i18n="t14.modeB"></button></div><div class="seg" id="ex14-step"></div></div>
+      <div class="lab-try" data-i18n="t14.ex.try"></div>
+      <div class="lab-body">
+        <div class="ex-equation" id="ex14-eq"></div>
+        <div class="calc"><div class="calc-h" id="ex14-head"></div><div class="calc-b" id="ex14-calc"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-bar">
+        <div class="seg" id="lab14-mode"><button data-v="a" class="on" data-i18n="t14.modeA"></button><button data-v="b" data-i18n="t14.modeB"></button></div>
+        <div class="seg" id="lab14-step"></div>
+        <label class="ctl" for="lab14-col" id="lab14-colw" hidden><span data-i18n="t14.lab.color"></span> <input id="lab14-col" type="color" value="#00ffff"></label>
+      </div>
+      <div class="lab-try" id="lab14-hint" data-i18n="t14.lab.hint"></div>
+      <div class="lab-body">
+        <div class="figs big">
+          <div class="fig"><canvas class="img" id="lab14-img" style="cursor:crosshair"></canvas><span class="cap" id="lab14-cap"></span></div>
+          <div class="fig"><canvas class="img" id="lab14-zoom"></canvas><span class="cap" data-i18n="t14.lab.zoomCap"></span></div>
+        </div>
+        <div class="tbl-wrap"><table id="lab14-table"></table></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t14.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+<!-- ============================ Task 17 ============================ -->
+<section class="view hidden-v" id="view-task17">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t17.eyebrow"></div>
+    <h1 data-i18n="t17.title"></h1>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="answers" data-i18n="t17.ans"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="prose" data-i18n="t17.how"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t17.ex.try"></div>
+      <div class="lab-bar"><div class="seg" id="ex17-mode"><button data-v="0" class="on" data-i18n="t17.ex.step0"></button><button data-v="1" data-i18n="t17.ex.step1"></button><button data-v="2" data-i18n="t17.ex.step2"></button><button data-v="3" data-i18n="t17.ex.step3"></button><button data-v="4" data-i18n="t17.ex.step4"></button></div></div>
+      <div class="lab-body">
+        <div class="fig"><div class="ex-bars" id="ex17-bars"></div><span class="cap" id="ex17-cap"></span></div>
+        <div class="calc"><div class="calc-h" id="ex17-head"></div><div class="calc-b" id="ex17-calc"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t17.lab.try"></div>
+      <div class="lab-bar">
+        <span class="ctl" data-i18n="t17.lab.leftLabel"></span>
+        <div class="seg" id="lab17-left"><button data-v="w" data-i18n="t17.lab.window"></button><button data-v="a">(a)</button><button data-v="b">(b)</button><button data-v="c" class="on">(c)</button></div>
+        <span class="ctl" data-i18n="t17.lab.rightLabel"></span>
+        <label class="ctl" for="lab17-g">γ <input id="lab17-g" type="range" min="100" max="1500" value="380"><output id="lab17-gv"></output></label>
+        <button class="btn btn-primary" id="lab17-fit" type="button" data-i18n="t17.lab.fit"></button>
+      </div>
+      <div class="lab-body">
+        <div class="figs big">
+          <div class="fig"><canvas class="img" id="lab17-l"></canvas><span class="cap" id="lab17-lcap"></span></div>
+          <div class="fig"><canvas class="img" id="lab17-r"></canvas><span class="cap" data-i18n="t17.lab.rightCap"></span></div>
+        </div>
+        <div class="readout" id="lab17-read"></div>
+        <div class="fig"><canvas class="plot" id="lab17-prof" style="aspect-ratio: 3.4"></canvas>
+          <div class="legend" data-i18n="t17.lab.legend"></div>
+          <span class="cap" data-i18n="t17.lab.profCap"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t17.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+<!-- ============================ Task 19 ============================ -->
+<section class="view hidden-v" id="view-task19">
+  <div class="task-head">
+    <div class="eyebrow" data-i18n="t19.eyebrow"></div>
+    <h1 data-i18n="t19.title"></h1>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.answer"></h2>
+    <div class="answers" data-i18n="t19.ans"></div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.how"></h2>
+    <div class="prose">
+      <div class="prose" data-i18n="t19.how"></div>
+      <div class="formula">G′ = (G ∧ 1111 1110) ∨ m</div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.example"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t19.ex.tryParity"></div>
+      <div class="lab-body"><div class="ex-parity" id="ex19-parity"></div></div>
+      <div class="lab-try" style="border-top:1px solid var(--line)" data-i18n="t19.ex.tryBits"></div>
+      <div class="lab-body">
+        <div class="ex-bits" id="ex19-bits"></div>
+        <div class="ex-swatches" id="ex19-swatches"></div>
+      </div>
+      <div class="lab-try" style="border-top:1px solid var(--line)" data-i18n="t19.ex.tryLetter"></div>
+      <div class="lab-body">
+        <div class="ex-equation" id="ex19-eq"></div>
+        <div class="calc"><div class="calc-h" id="ex19-head"></div><div class="calc-b" id="ex19-calc"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.lab"></h2>
+    <div class="lab">
+      <div class="lab-try" data-i18n="t19.lab.try"></div>
+      <div class="lab-bar">
+        <div class="seg" id="lab19-ch"><button data-v="0">R</button><button data-v="1" class="on">G</button><button data-v="2">B</button></div>
+        <div class="seg" id="lab19-bit"></div>
+      </div>
+      <div class="lab-body">
+        <div class="figs big">
+          <div class="fig"><canvas class="img" id="lab19-src"></canvas><span class="cap">ZnalezienieSali_modified.png</span></div>
+          <div class="fig"><canvas class="img" id="lab19-plane"></canvas><span class="cap" id="lab19-pcap"></span></div>
+        </div>
+        <div class="readout" id="lab19-read"></div>
+      </div>
+      <div class="lab-bar" style="border-top:1px solid var(--line)">
+        <span class="ctl" style="color:var(--fg);font-weight:600" data-i18n="t19.lab.hideTitle"></span>
+        <label class="ctl" for="lab19-file"><span data-i18n="t19.lab.orFile"></span> <input id="lab19-file" type="file" accept="image/*"></label>
+        <button class="btn btn-primary" id="lab19-play" type="button"></button>
+      </div>
+      <div class="lab-body">
+        <textarea id="lab19-msg" rows="2" data-i18n-aria="t19.lab.msgAria"></textarea>
+        <div class="figs">
+          <div class="fig"><canvas class="img" id="lab19-m"></canvas><span class="cap" data-i18n="t19.lab.msgCap"></span></div>
+          <div class="fig"><div class="scan-wrap"><canvas class="img" id="lab19-out"></canvas><span class="scan" id="lab19-scan1" hidden></span><span class="scan-dot" id="lab19-dot" hidden></span></div><span class="cap" id="lab19-cap1"></span></div>
+          <div class="fig"><div class="scan-wrap"><canvas class="img" id="lab19-dec"></canvas><span class="scan" id="lab19-scan2" hidden></span></div><span class="cap" id="lab19-cap2"></span></div>
+        </div>
+        <div class="calc" id="lab19-live" hidden><div class="calc-h" data-i18n="t19.lab.live"></div><div class="calc-b" id="lab19-live-body"></div></div>
+        <div class="readout" id="lab19-hread"></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <h2 class="band-title" data-i18n="section.imagej"></h2>
+    <ol class="steps" data-i18n="t19.imagej"></ol>
+  </div>
+  <div class="pager"></div>
+</section>
+
+</main>
+<footer class="footer" data-i18n="footer"></footer>
+
+</body>
+</html>
