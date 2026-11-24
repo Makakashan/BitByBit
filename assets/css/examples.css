@@ -1,0 +1,94 @@
+/* Small step-by-step widgets ("Example" sections), grouped by task. */
+/* Shared tiles */
+.ex-tiles { display: flex; gap: 6px; flex-wrap: wrap; }
+.ex-tiles span { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; font-family: var(--mono); font-size: 15px; border: 1px solid var(--line); transition: background-color .15s ease, color .15s ease; }
+.ex-tiles span.d { background: #000; color: #fafafa; }
+.ex-tiles span.b { background: #fff; color: #171717; }
+.ex-row { display: grid; gap: 6px; }
+
+/* Task 4: Otsu toy image */
+#ex4-calc div, #ex7-calc div { white-space: normal; overflow-wrap: anywhere; }
+#ex4-table th, #ex4-table td, #ex7-table th, #ex7-table td { text-align: left; }
+#ex7-table tbody tr { cursor: pointer; }
+#ex7-table tbody tr:hover td { background: var(--secondary); }
+
+/* Task 7: pixels moving between histogram bins */
+.ex-hist { position: relative; height: 196px; border-bottom: 1px solid var(--faint); margin-bottom: 22px; }
+.ex-hist .px { position: absolute; width: calc(10% - 6px); height: 34px; border-radius: 6px; display: grid; place-items: center; font-family: var(--mono); font-size: 13px; border: 1px solid var(--line); transition: left .7s cubic-bezier(.4,0,.2,1), bottom .7s cubic-bezier(.4,0,.2,1), background-color .7s ease, color .7s ease; }
+.ex-hist .px, #ex7-row span { cursor: pointer; user-select: none; }
+#ex7-row span { width: 38px; height: 38px; }
+.ex-hist .px.sel { box-shadow: 0 0 0 2px var(--t3); }
+.ex-hist .ax { position: absolute; bottom: -20px; width: 10%; text-align: center; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.ex-hist .bar { position: absolute; bottom: 0; width: calc(10% - 6px); background: var(--plot-bar); border-radius: 4px 4px 0 0; transition: background-color .2s ease; cursor: pointer; }
+.ex-hist .bar.sel { background: var(--t1); }
+.ex-hist .bl { position: absolute; width: 10%; text-align: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+/* Task 9: gray-to-colour mixer */
+.ex-pick span { cursor: pointer; user-select: none; font-size: 12px; width: 48px; }
+.ex-pick span.sel { box-shadow: 0 0 0 2px var(--t3); }
+.ex-mix { display: grid; grid-template-columns: 64px 1fr 64px; gap: 14px; align-items: center; }
+.ex-mix-sw { width: 64px; height: 64px; border-radius: 10px; border: 1px solid var(--line); transition: background-color .25s ease; }
+.ex-mix-bars { display: grid; gap: 10px; }
+.ex-mix-bar { display: grid; grid-template-columns: 18px 1fr 36px; gap: 8px; align-items: center; font-family: var(--mono); font-size: 12.5px; }
+.ex-mix-bar .tr { height: 12px; background: var(--secondary); border-radius: 6px; overflow: hidden; }
+.ex-mix-bar .fl { height: 100%; border-radius: 6px; transition: width .25s ease; }
+.ex-mix-bar .note { grid-column: 2 / 4; color: var(--dim); font-size: 11.5px; margin-top: -6px; }
+.ex-pair { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px 12px; align-items: center; font-size: 13px; color: var(--muted); }
+.ex-pair .sw { height: 44px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; }
+.ex-pair .h { grid-column: 1 / 4; color: var(--fg); font-weight: 600; }
+
+/* Task 10: pixels on the 0..255 axis */
+.ex-axis { position: relative; height: 124px; border-bottom: 1px solid var(--faint); margin: 0 17px 22px; background: linear-gradient(to right, #000, #fff) bottom / 100% 6px no-repeat; }
+.ex-axis .px { position: absolute; width: 34px; height: 34px; margin-left: -17px; border-radius: 6px; display: grid; place-items: center; font-family: var(--mono); font-size: 11.5px; border: 1px solid var(--line); cursor: pointer; user-select: none; transition: left .7s cubic-bezier(.4,0,.2,1), bottom .7s cubic-bezier(.4,0,.2,1), background-color .7s ease, color .7s ease; }
+.ex-axis .px.sel { box-shadow: 0 0 0 2px var(--t3); }
+.ex-axis .tk { position: absolute; bottom: -20px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.ex-axis .cut { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--t4); transition: opacity .4s ease; }
+.ex-axis .cut span { position: absolute; top: 0; left: 4px; font-family: var(--mono); font-size: 11px; color: var(--t4); }
+#ex10-row span { cursor: pointer; user-select: none; width: 40px; height: 40px; font-size: 12px; }
+#ex10-row span.sel { box-shadow: 0 0 0 2px var(--t3); }
+
+/* Task 14: image calculator equations */
+.ex-equation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.ex-equation .op { font-family: var(--mono); font-size: 22px; color: var(--muted); min-width: 1ch; text-align: center; }
+.ex-equation figure { margin: 0; display: grid; gap: 6px; }
+.ex-equation figcaption { font-size: 12px; color: var(--muted); text-align: center; }
+.ex-grid7 { display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; padding: 4px; background: var(--line); border-radius: 8px; }
+.ex-grid7 span { width: 32px; height: 32px; border-radius: 3px; cursor: pointer; }
+.ex-grid7 span.sel { box-shadow: 0 0 0 2px var(--t3); position: relative; z-index: 1; }
+
+/* Task 17: one image row as bars */
+.ex-bars { position: relative; height: 220px; margin-left: 96px; border-bottom: 1px solid var(--faint); margin-bottom: 40px; }
+.ex-bars .bar { position: absolute; bottom: 0; width: calc(100% / 11 - 8px); border-radius: 5px 5px 0 0; border: 1px solid var(--line); border-bottom: 0; cursor: pointer; transition: height .7s cubic-bezier(.4,0,.2,1), background-color .7s ease; }
+.ex-bars .bar.sel { box-shadow: 0 0 0 2px var(--t3); }
+.ex-bars .v { position: absolute; width: calc(100% / 11); text-align: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); transition: bottom .7s cubic-bezier(.4,0,.2,1); pointer-events: none; }
+.ex-bars .w { position: absolute; bottom: -36px; width: calc(100% / 11); text-align: center; font-family: var(--mono); font-size: 10.5px; color: var(--t1); transition: opacity .3s ease; }
+.ex-bars .m { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--t4); transition: bottom .7s cubic-bezier(.4,0,.2,1); pointer-events: none; }
+.ex-bars .m span { position: absolute; right: 100%; margin-right: 6px; top: -8px; white-space: nowrap; font-family: var(--mono); font-size: 11px; color: var(--t4); }
+
+/* Task 19: bits, parity and the decoding scan */
+.ex-bits { display: grid; grid-template-columns: repeat(8, minmax(0, 64px)); gap: 6px; }
+.ex-bits button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px 0 6px; display: grid; gap: 2px; justify-items: center; font-family: var(--mono); }
+.ex-bits button b { font-size: 20px; font-weight: 500; }
+.ex-bits button span { font-size: 11px; color: var(--dim); }
+.ex-bits button.on { background: var(--ch-g); color: #0a0a0a; border-color: var(--ch-g); }
+.ex-bits button.on span { color: #0a0a0a; }
+.ex-bits button.lsb { box-shadow: 0 0 0 2px var(--t3); }
+.ex-swatches { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; font-size: 13px; color: var(--muted); }
+.ex-swatches i { display: inline-block; width: 56px; height: 56px; border-radius: 10px; border: 1px solid var(--line); vertical-align: middle; margin-right: 8px; }
+.ex-swatches .big { font-family: var(--mono); color: var(--fg); }
+.ex-grid8 { display: grid; grid-template-columns: repeat(8, 26px); gap: 2px; padding: 4px; background: var(--line); border-radius: 8px; }
+.ex-grid8 span { width: 26px; height: 26px; border-radius: 3px; cursor: pointer; }
+.ex-grid8 span.sel { box-shadow: 0 0 0 2px var(--t3); position: relative; z-index: 1; }
+.scan-wrap { position: relative; }
+.scan-wrap .scan { position: absolute; left: 0; right: 0; height: 2px; background: var(--t3); box-shadow: 0 0 10px 2px var(--t3); pointer-events: none; }
+.scan-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--t3); border-radius: 50%; pointer-events: none; }
+#lab19-live-body .bit0 { color: #0a0a0a; background: var(--t3); border-radius: 3px; padding: 0 2px; }
+.ex-parity { display: grid; grid-template-columns: 112px repeat(6, minmax(0, 1fr)); gap: 8px 8px; align-items: center; font-size: 13px; }
+.ex-parity .h { color: var(--muted); font-size: 12.5px; }
+.ex-parity .c { display: grid; justify-items: center; gap: 4px; font-family: var(--mono); font-size: 13px; text-align: center; }
+.ex-parity .sw { width: 100%; max-width: 64px; height: 30px; border-radius: 6px; border: 1px solid var(--line); }
+.ex-parity .dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); cursor: pointer; }
+.ex-parity .ar { color: var(--dim); font-size: 11.5px; }
+.ex-parity .ch { color: var(--t3); }
+.ex-parity .sep { grid-column: 1 / -1; border-top: 1px solid var(--line); margin: 4px 0; }
+.ex-row .cap { font-size: 12.5px; color: var(--muted); }
