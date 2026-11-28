@@ -1,0 +1,63 @@
+name: Pages
+
+# Deploys the site and bakes the current star count into stars.json,
+# so visitors never call the GitHub API themselves.
+on:
+  push:
+    branches: [main]
+  watch:
+    types: [started] # someone starred the repo
+  schedule:
+    - cron: "0 */6 * * *" # also catches un-stars
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -r index.html .nojekyll assets i18n dist _site/
+
+      - name: Write star count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}" --jq '{stars: .stargazers_count}' > _site/stars.json
+          cat _site/stars.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
